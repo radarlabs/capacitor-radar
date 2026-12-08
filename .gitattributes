@@ -1,1 +1,11 @@
-ios/Frameworks/** linguist-generated
+# Files that the Capacitor CLI or Xcode writes (cap add, cap sync, cap spm-migration-assistant).
+example/ios/App/CapApp-SPM/** linguist-generated
+example/ios/App/App/capacitor.config.json linguist-generated
+example/ios/App/App/config.xml linguist-generated
+example/ios/debug.xcconfig linguist-generated
+example/android/capacitor.settings.gradle linguist-generated
+example/android/app/capacitor.build.gradle linguist-generated
+example/android/app/src/main/assets/capacitor.config.json linguist-generated
+example/android/app/src/main/assets/capacitor.plugins.json linguist-generated
+example/android/app/src/main/res/xml/config.xml linguist-generated
+example/ios/App/App.xcodeproj/project.pbxproj linguist-generated

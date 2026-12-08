@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CAPACITOR_DEBUG</key>
+	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
@@ -22,6 +24,12 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Your background location usage description goes here.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your foreground location usage description goes here.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>This app uses motion activity to improve location tracking.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
@@ -47,13 +55,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Your background location usage description goes here.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your foreground location usage description goes here.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>NSMotionUsageDescription</key>
-	<string>This app uses motion activity to improve location tracking.</string>
 </dict>
 </plist>

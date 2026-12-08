@@ -12,6 +12,10 @@ See the Radar overview documentation [here](https://radar.com/documentation).
 
 Then, see the Radar Capacitor plugin documentation [here](https://radar.com/documentation/sdk/capacitor).
 
+## Requirements
+
+On iOS, the plugin supports only Swift Package Manager (SPM). Version 6.0.0 removed CocoaPods support. See [MIGRATION.md](MIGRATION.md).
+
 ## Examples
 
 See an example app in `example/`.
