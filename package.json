@@ -1,6 +1,6 @@
 {
   "name": "capacitor-radar",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "Capacitor plugin for Radar, the leading geofencing and location tracking platform",
   "main": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
@@ -29,9 +29,7 @@
     "dist/",
     "ios/Sources/",
     "ios/Tests/",
-    "ios/Frameworks/",
-    "Package.swift",
-    "CapacitorRadar.podspec"
+    "Package.swift"
   ],
   "keywords": [
     "capacitor",

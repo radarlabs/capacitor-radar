@@ -1,5 +1,21 @@
 # Migration guides
 
+## 5.x to 6.0.0
+
+### Breaking changes
+
+**iOS: the plugin supports only Swift Package Manager (SPM).** The plugin does not have a podspec now, and it does not contain the RadarSDK and RadarSDKFraud xcframeworks. CocoaPods is in maintenance mode, and its trunk is read-only. Capacitor 8 uses SPM by default for new apps.
+
+If your iOS app uses SPM, you do not have to do anything.
+
+If your iOS app uses CocoaPods (it has an `ios/App/Podfile`), move it to SPM before you upgrade:
+
+1. Make sure that all your other Capacitor plugins support SPM. An app cannot use SPM and CocoaPods together.
+2. Run `npx cap spm-migration-assistant`.
+3. Do the manual steps in the [Capacitor SPM guide](https://capacitorjs.com/docs/ios/spm#using-our-migration-tool).
+
+There are no API changes in this release.
+
 ## 4.x to 5.0.0
 
 This release updates the native SDKs to Radar Android SDK 5.0.0 and Radar iOS SDK 4.0.0.
