@@ -19,7 +19,8 @@ import type {
   RadarValidateAddressCallback,
   RadarValidateAddressOptions,
   RadarNotificationOptions,
-  RadarTrackVerifiedCallback
+  RadarTrackVerifiedCallback,
+  RadarTrackVerifiedOptions
 } from './definitions';
 
 import Radar from 'radar-sdk-js';
@@ -127,7 +128,7 @@ export class RadarPluginWeb extends WebPlugin implements RadarPlugin {
     });
   }
 
-  async trackVerified(options?: { beacons?: boolean }): Promise<RadarTrackVerifiedCallback> {
+  async trackVerified(_options?: RadarTrackVerifiedOptions): Promise<RadarTrackVerifiedCallback> {
     throw this.unimplemented('trackVerified is not implemented on web.');
   }
 

@@ -48,6 +48,7 @@ import io.radar.sdk.RadarInAppMessageReceiver;
 import io.radar.sdk.RadarInAppMessageView;
 import io.radar.sdk.RadarNotificationOptions;
 import io.radar.sdk.RadarReceiver;
+import io.radar.sdk.RadarTrackVerifiedOptions;
 import io.radar.sdk.RadarTrackingOptions;
 import io.radar.sdk.RadarTrackingOptions.RadarTrackingOptionsForegroundService;
 import io.radar.sdk.RadarTripOptions;
@@ -64,6 +65,7 @@ import io.radar.sdk.model.RadarRoutes;
 import io.radar.sdk.model.RadarTrip;
 import io.radar.sdk.model.RadarTripLeg;
 import io.radar.sdk.model.RadarUser;
+import io.radar.sdk.model.RadarVerificationLevel;
 import io.radar.sdk.model.RadarVerifiedLocationToken;
 import io.radar.sdk.model.RadarRevealRiskToken;
 import io.radar.sdk.RadarInitializeOptions;
@@ -290,9 +292,6 @@ public class RadarPlugin extends Plugin {
         }
         if (optionsObj != null && optionsObj.has("silentPush")) {
             builder.silentPush(optionsObj.optBoolean("silentPush", false));
-        }
-        if (optionsObj != null && optionsObj.has("trackVerifiedAutoFailover")) {
-            builder.trackVerifiedAutoFailover(optionsObj.optBoolean("trackVerifiedAutoFailover", true));
         }
         // Radar.initialize() applies these options again on each call, so an option that is not set here
         // goes back to its default, even if MainActivity set it in native code.
@@ -679,10 +678,16 @@ public class RadarPlugin extends Plugin {
                 break;
         }
 
-        String reason = call.getString("reason");
-        String transactionId = call.getString("transactionId");
+        RadarTrackVerifiedOptions.Builder optionsBuilder = RadarTrackVerifiedOptions.builder()
+            .beacons(beacons)
+            .desiredAccuracy(desiredAccuracy)
+            .reason(call.getString("reason"))
+            .transactionId(call.getString("transactionId"));
+        if ("ip".equalsIgnoreCase(call.getString("verificationLevel"))) {
+            optionsBuilder.verificationLevel(RadarVerificationLevel.IP);
+        }
 
-        Radar.trackVerified(beacons, desiredAccuracy, reason, transactionId, new Radar.RadarTrackVerifiedCallback() {
+        Radar.trackVerified(optionsBuilder.build(), new Radar.RadarTrackVerifiedCallback() {
             @Override
             public void onComplete(@NotNull Radar.RadarStatus status, @Nullable RadarVerifiedLocationToken token) {
                 if (status == Radar.RadarStatus.SUCCESS && token != null) {

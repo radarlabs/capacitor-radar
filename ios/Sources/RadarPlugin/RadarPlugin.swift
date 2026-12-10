@@ -592,10 +592,16 @@ public class RadarPlugin: CAPPlugin, CAPBridgedPlugin, RadarDelegate, RadarVerif
                 }
             }
             
-            let reason = call.getString("reason")
-            let transactionId = call.getString("transactionId")
+            let options = RadarTrackVerifiedOptions()
+            options.beacons = beacons
+            options.desiredAccuracy = desiredAccuracy
+            options.reason = call.getString("reason")
+            options.transactionId = call.getString("transactionId")
+            if call.getString("verificationLevel")?.lowercased() == "ip" {
+                options.verificationLevel = .ip
+            }
 
-            Radar.trackVerified(beacons: beacons, desiredAccuracy: desiredAccuracy, reason: reason, transactionId: transactionId) { (status: RadarStatus, token: RadarVerifiedLocationToken?) in
+            Radar.trackVerified(options: options) { (status: RadarStatus, token: RadarVerifiedLocationToken?) in
                 if status == .success && token != nil {
                     call.resolve([
                         "status": Radar.stringForStatus(status),

@@ -192,6 +192,15 @@ const Home: React.FC<HomeProps> = ({ displayText, setDisplayText }) => {
     }
   };
 
+  const trackVerifiedIP = async () => {
+    try {
+      const result = await Radar.trackVerified({ verificationLevel: 'ip' });
+      setDisplayText('trackVerified (ip): ' + stringify(result));
+    } catch (err) {
+      setDisplayText('trackVerified (ip) error: ' + err);
+    }
+  };
+
   const getVerifiedLocationToken = async () => {
     try {
       const result = await Radar.getVerifiedLocationToken();
@@ -785,6 +794,7 @@ const showTestInAppMessage = () => {
             <IonLabel>Verified Location</IonLabel>
           </IonListHeader>
           <IonButton expand="block" style={{ margin: '6px 12px' }} onClick={trackVerified}>trackVerified</IonButton>
+          <IonButton expand="block" style={{ margin: '6px 12px' }} onClick={trackVerifiedIP}>trackVerified (ip)</IonButton>
           <IonButton expand="block" style={{ margin: '6px 12px' }} onClick={revealRisk}>revealRisk</IonButton>
           <IonButton expand="block" style={{ margin: '6px 12px' }} onClick={getVerifiedLocationToken}>getVerifiedLocationToken</IonButton>
           <IonButton expand="block" style={{ margin: '6px 12px' }} onClick={clearVerifiedLocationToken}>clearVerifiedLocationToken</IonButton>
