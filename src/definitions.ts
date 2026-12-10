@@ -42,7 +42,7 @@ export interface RadarPlugin {
   getLocation(options: { desiredAccuracy: RadarTrackingOptionsDesiredAccuracy }): Promise<RadarLocationCallback>;
   trackOnce(options?: Location | { desiredAccuracy: RadarTrackingOptionsDesiredAccuracy, beacons: boolean}): Promise<RadarTrackCallback>;
   revealRisk(): Promise<RadarRevealRiskCallback>;
-  trackVerified(options?: { beacons?: boolean, desiredAccuracy?: RadarTrackingOptionsDesiredAccuracy, reason?: string, transactionId?: string }): Promise<RadarTrackVerifiedCallback>;
+  trackVerified(options?: RadarTrackVerifiedOptions): Promise<RadarTrackVerifiedCallback>;
   getVerifiedLocationToken(options?: { beacons?: boolean, desiredAccuracy?: RadarTrackingOptionsDesiredAccuracy }): Promise<RadarTrackVerifiedCallback>;
   isTrackingVerified(): Promise<{ isTrackingVerified: boolean }>;
   clearVerifiedLocationToken(): void;
@@ -484,6 +484,27 @@ export interface RadarFraud {
  */
 export type RadarResponseFormat = 'jws' | 'jwe' | 'id';
 
+/**
+ * The level of a verified location check.
+ * `precise` uses the device location.
+ * `ip` uses device, network, and IP signals, and uses the device location only when the app already has location permission.
+ */
+export type RadarVerificationLevel = 'ip' | 'precise';
+
+export interface RadarTrackVerifiedOptions {
+  beacons?: boolean;
+  desiredAccuracy?: RadarTrackingOptionsDesiredAccuracy;
+  reason?: string;
+  transactionId?: string;
+  /**
+   * The level of check to run. Defaults to `precise`, which always uses the device location.
+   * `ip` uses the device location when the app already has location permission. Otherwise it runs an IP-only check,
+   * with no location request and no permission prompt. An IP-only check ignores `beacons` and `desiredAccuracy`.
+   * The token's `verificationLevel` tells which check ran.
+   */
+  verificationLevel?: RadarVerificationLevel;
+}
+
 export interface RadarVerifiedLocationToken {
   /** Not set for `jwe` and `id` responses. */
   user?: RadarUser;
@@ -506,6 +527,14 @@ export interface RadarVerifiedLocationToken {
   meta?: object;
   _id?: string;
   format?: RadarResponseFormat;
+  /** The level of the check that ran. Set only when the server returns it. */
+  verificationLevel?: RadarVerificationLevel;
+  /**
+   * The level that the app must run next. `precise` means that the app must run a precise check.
+   * Not set means that no step-up is required. Use this field, not `passed`, to decide on a step-up.
+   * Your backend must verify the result.
+   */
+  requiredVerificationLevel?: RadarVerificationLevel;
 }
 
 export type RadarTrackingOptionsReplay = 
@@ -579,8 +608,8 @@ export interface RadarInitializeOptions {
   autoHandleNotificationDeepLinks?: boolean;
   silentPush?: boolean;
   /**
-   * Retry `trackVerified()` against a backup host when the response from the primary host does not come from
-   * Radar, for example from a proxy or captive portal. Defaults to `true`.
+   * @deprecated This option has no effect. `trackVerified()` always retries against a backup host when the primary
+   * host does not return a response from Radar.
    */
   trackVerifiedAutoFailover?: boolean;
   /**
