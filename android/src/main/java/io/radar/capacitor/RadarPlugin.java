@@ -51,6 +51,7 @@ import io.radar.sdk.RadarReceiver;
 import io.radar.sdk.RadarTrackVerifiedOptions;
 import io.radar.sdk.RadarTrackingOptions;
 import io.radar.sdk.RadarTrackingOptions.RadarTrackingOptionsForegroundService;
+import io.radar.sdk.RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy;
 import io.radar.sdk.RadarTripOptions;
 import io.radar.sdk.RadarVerifiedReceiver;
 import io.radar.sdk.model.RadarAddress;
@@ -552,19 +553,25 @@ public class RadarPlugin extends Plugin {
         call.resolve();
     }
 
+    @Nullable
+    static RadarTrackingOptionsDesiredAccuracy parseDesiredAccuracy(@Nullable String value) {
+        if ("high".equalsIgnoreCase(value)) {
+            return RadarTrackingOptionsDesiredAccuracy.HIGH;
+        } else if ("medium".equalsIgnoreCase(value)) {
+            return RadarTrackingOptionsDesiredAccuracy.MEDIUM;
+        } else if ("low".equalsIgnoreCase(value)) {
+            return RadarTrackingOptionsDesiredAccuracy.LOW;
+        }
+
+        return null;
+    }
+
     @PluginMethod()
     public void getLocation(final PluginCall call) throws JSONException {
-        String desiredAccuracy = call.getString("desiredAccuracy");
-        RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.MEDIUM;
-        String accuracy = desiredAccuracy != null ? desiredAccuracy.toLowerCase() : "medium";
+        String desiredAccuracy = call.getString("desiredAccuracy", "medium");
+        RadarTrackingOptionsDesiredAccuracy accuracyLevel = parseDesiredAccuracy(desiredAccuracy);
 
-        if (accuracy.equals("low")) {
-            accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.LOW;
-        } else if (accuracy.equals("medium")) {
-            accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.MEDIUM;
-        } else if (accuracy.equals("high")) {
-            accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.HIGH;
-        } else {
+        if (accuracyLevel == null) {
             call.reject("invalid desiredAccuracy: " + desiredAccuracy);
             return;
         }
@@ -616,18 +623,13 @@ public class RadarPlugin extends Plugin {
 
             Radar.trackOnce(location, callback);
         } else if (call.hasOption("desiredAccuracy")) {
-            RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.MEDIUM;
+            String desiredAccuracy = call.getString("desiredAccuracy");
+            RadarTrackingOptionsDesiredAccuracy accuracyLevel =
+                "none".equalsIgnoreCase(desiredAccuracy)
+                    ? RadarTrackingOptionsDesiredAccuracy.NONE
+                    : parseDesiredAccuracy(desiredAccuracy);
 
-            String desiredAccuracy = call.getString("desiredAccuracy").toLowerCase();
-            if (desiredAccuracy.equals("none")) {
-                accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.NONE;
-            } else if (desiredAccuracy.equals("low")) {
-                accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.LOW;
-            } else if (desiredAccuracy.equals("medium")) {
-                accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.MEDIUM;
-            } else if (desiredAccuracy.equals("high")) {
-                accuracyLevel = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.HIGH;
-            } else {
+            if (accuracyLevel == null) {
                 call.reject("invalid desiredAccuracy: " + desiredAccuracy);
                 return;
             }
@@ -662,20 +664,11 @@ public class RadarPlugin extends Plugin {
     @PluginMethod()
     public void trackVerified(final PluginCall call) {
         boolean beacons = call.getBoolean("beacons", false);
-        String accuracyStr = call.getString("desiredAccuracy", "medium");
-        RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy desiredAccuracy = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.MEDIUM;
+        RadarTrackingOptionsDesiredAccuracy desiredAccuracy =
+            parseDesiredAccuracy(call.getString("desiredAccuracy"));
 
-        switch (accuracyStr.toLowerCase()) {
-            case "high":
-                desiredAccuracy = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.HIGH;
-                break;
-            case "low":
-                desiredAccuracy = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.LOW;
-                break;
-            case "medium":
-            default:
-                desiredAccuracy = RadarTrackingOptions.RadarTrackingOptionsDesiredAccuracy.MEDIUM;
-                break;
+        if (desiredAccuracy == null) {
+            desiredAccuracy = RadarTrackingOptionsDesiredAccuracy.MEDIUM;
         }
 
         RadarTrackVerifiedOptions.Builder optionsBuilder = RadarTrackVerifiedOptions.builder()
