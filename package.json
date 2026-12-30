@@ -8,7 +8,10 @@
     "build": "npm run clean && ./node_modules/typescript/bin/tsc",
     "clean": "rm -rf ./dist",
     "watch": "tsc --watch",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && npm run test:types && npm run test:package",
+    "test:types": "tsc -p test/tsconfig.json",
+    "test:package": "node --test test/package.test.mjs"
   },
   "author": "Radar Labs, Inc.",
   "homepage": "https://radar.com",
