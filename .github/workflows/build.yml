@@ -80,15 +80,23 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: example/package-lock.json
-      - run: npm ci
-      - run: npx cap sync ${{ matrix.platform }}
+          cache-dependency-path: |
+            package-lock.json
+            example/package-lock.json
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: matrix.platform == 'android'
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      - name: Install SDK dependencies
+        working-directory: .
+        run: npm ci
+      - name: Run ${{ matrix.platform }} plugin tests
+        working-directory: .
+        run: npm run test:${{ matrix.platform }}
+      - run: npm ci
+      - run: npx cap sync ${{ matrix.platform }}
       - name: Build Android debug APK
         if: matrix.platform == 'android'
         working-directory: example/android
