@@ -11,7 +11,10 @@
     "prepublishOnly": "npm run build",
     "test": "npm run build && npm run test:types && npm run test:package",
     "test:types": "tsc -p test/tsconfig.json",
-    "test:package": "node --test test/package.test.mjs"
+    "test:package": "node --test test/package.test.mjs test/registration.test.mjs",
+    "test:android": "node test/generate-methods.mjs && cd android && ./gradlew :testDebugUnitTest --rerun",
+    "test:ios": "node test/generate-methods.mjs && node test/run-ios.mjs",
+    "test:native": "npm run test:android && npm run test:ios"
   },
   "author": "Radar Labs, Inc.",
   "homepage": "https://radar.com",
