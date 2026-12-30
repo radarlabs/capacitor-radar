@@ -483,19 +483,24 @@ public class RadarPlugin: CAPPlugin, CAPBridgedPlugin, RadarDelegate, RadarVerif
         }
     }
 
+    static func parseDesiredAccuracy(_ value: String?) -> RadarTrackingOptionsDesiredAccuracy? {
+        switch value?.lowercased() {
+        case "high":
+            return .high
+        case "medium":
+            return .medium
+        case "low":
+            return .low
+        default:
+            return nil
+        }
+    }
+
     @objc func getLocation(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            let desiredAccuracy = call.getString("desiredAccuracy") ?? "medium";
-            var accuracy = RadarTrackingOptions.desiredAccuracy(for:"medium");
-            
-            switch desiredAccuracy.lowercased() {
-            case "high":
-                accuracy = RadarTrackingOptions.desiredAccuracy(for:"high")
-            case "medium":
-                accuracy = RadarTrackingOptions.desiredAccuracy(for:"medium")
-            case "low":
-                accuracy = RadarTrackingOptions.desiredAccuracy(for:"low")
-            default:
+            let desiredAccuracy = call.getString("desiredAccuracy") ?? "medium"
+
+            guard let accuracy = Self.parseDesiredAccuracy(desiredAccuracy) else {
                 call.reject("invalid desiredAccuracy: " + desiredAccuracy)
                 return
             }
@@ -534,20 +539,11 @@ public class RadarPlugin: CAPPlugin, CAPBridgedPlugin, RadarDelegate, RadarVerif
             let accuracy = call.getDouble("accuracy") ?? 0.0
             let coordinate = CLLocationCoordinate2DMake(latitude, longitude)
             let location = CLLocation(coordinate: coordinate, altitude: -1, horizontalAccuracy: accuracy, verticalAccuracy: -1, timestamp: Date())
-            var accuracyLevel = RadarTrackingOptions.desiredAccuracy(for:"medium")
             let beaconsTrackingOption = call.getBool("beacons") ?? false
-            var desiredAccuracy = call.getString("desiredAccuracy") ?? "medium"
-            desiredAccuracy = desiredAccuracy.lowercased()
+            let desiredAccuracy = call.getString("desiredAccuracy") ?? "medium"
 
-            if desiredAccuracy == "high" {
-                accuracyLevel = RadarTrackingOptions.desiredAccuracy(for:"high")
-            } else if desiredAccuracy == "medium" {
-                accuracyLevel = RadarTrackingOptions.desiredAccuracy(for:"medium")
-            } else if desiredAccuracy == "low" {
-                accuracyLevel = RadarTrackingOptions.desiredAccuracy(for:"low")
-            } else {
+            guard let accuracyLevel = Self.parseDesiredAccuracy(desiredAccuracy) else {
                 call.reject("invalid desiredAccuracy: " + desiredAccuracy)
-
                 return
             }
 
@@ -578,19 +574,7 @@ public class RadarPlugin: CAPPlugin, CAPBridgedPlugin, RadarDelegate, RadarVerif
         DispatchQueue.main.async {
             let beacons = call.getBool("beacons") ?? false
             
-            var desiredAccuracy = RadarTrackingOptionsDesiredAccuracy.medium
-            if let accuracyStr = call.getString("desiredAccuracy") {
-                switch accuracyStr.lowercased() {
-                case "high":
-                    desiredAccuracy = .high
-                case "medium":
-                    desiredAccuracy = .medium
-                case "low":
-                    desiredAccuracy = .low
-                default:
-                    desiredAccuracy = .medium
-                }
-            }
+            let desiredAccuracy = Self.parseDesiredAccuracy(call.getString("desiredAccuracy")) ?? .medium
             
             let options = RadarTrackVerifiedOptions()
             options.beacons = beacons
@@ -618,19 +602,7 @@ public class RadarPlugin: CAPPlugin, CAPBridgedPlugin, RadarDelegate, RadarVerif
         DispatchQueue.main.async {
             let beacons = call.getBool("beacons") ?? false
             
-            var desiredAccuracy = RadarTrackingOptionsDesiredAccuracy.medium
-            if let accuracyStr = call.getString("desiredAccuracy") {
-                switch accuracyStr.lowercased() {
-                case "high":
-                    desiredAccuracy = .high
-                case "medium":
-                    desiredAccuracy = .medium
-                case "low":
-                    desiredAccuracy = .low
-                default:
-                    desiredAccuracy = .medium
-                }
-            }
+            let desiredAccuracy = Self.parseDesiredAccuracy(call.getString("desiredAccuracy")) ?? .medium
             
             if call.hasOption("beacons") || call.hasOption("desiredAccuracy") {
                 Radar.getVerifiedLocationToken(beacons: beacons, desiredAccuracy: desiredAccuracy) { (status: RadarStatus, token: RadarVerifiedLocationToken?) in

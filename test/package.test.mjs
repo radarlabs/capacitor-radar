@@ -39,4 +39,5 @@ test('SwiftPM includes the Swift plugin, Objective-C bridge and test target', ()
     'ios/Sources/RadarRevealRiskBridge/include/RadarRevealRiskBridge.h',
     'ios/Tests/RadarPluginTests/RadarPluginTests.swift',
   ]);
+  assert.ok(!pack.files.some(file => file.path.endsWith('/RadarMethods.txt')), 'Generated test data must stay out of npm');
 });
